@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="BugRegressionSuite" parallel="classes" thread-count="4">
+    <test name="Known Bug Retests">
+        <groups>
+            <run>
+                <include name="bug"/>
+            </run>
+        </groups>
+        <classes>
+            <class name="com.veeam.petstore.store.GetInventoryTest"/>
+            <class name="com.veeam.petstore.store.PlaceOrderTest"/>
+            <class name="com.veeam.petstore.store.GetOrderTest"/>
+            <class name="com.veeam.petstore.store.DeleteOrderTest"/>
+            <class name="com.veeam.petstore.store.UnsupportedMethodTest"/>
+        </classes>
+    </test>
+</suite>

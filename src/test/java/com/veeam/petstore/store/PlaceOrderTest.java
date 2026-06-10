@@ -1,5 +1,6 @@
 package com.veeam.petstore.store;
 
+import com.veeam.petstore.annotations.Bug;
 import com.veeam.petstore.api.StoreApi;
 import com.veeam.petstore.config.EnvConfig;
 import com.veeam.petstore.dto.Order;
@@ -145,7 +146,13 @@ public class PlaceOrderTest {
     }
 
     // BUG-02
-    @Test
+    @Bug(
+        id = "BUG-02",
+        description = "Wrong-typed request body causes 500 instead of 400",
+        expectedBehavior = "POST with quantity:'five' should return 400 Invalid Order",
+        actualBehavior = "Returns 500 with 'something bad happened', leaking that it is a server fault"
+    )
+    @Test(groups = "bug")
     public void placeOrder_withWrongTypes_returns400() {
         api.placeOrder("{\"id\":5010,\"petId\":1,\"quantity\":\"five\",\"status\":\"placed\"}")
                 .then()
@@ -155,7 +162,13 @@ public class PlaceOrderTest {
     }
 
     // BUG-05
-    @Test
+    @Bug(
+        id = "BUG-05",
+        description = "Invalid status enum value accepted and persisted",
+        expectedBehavior = "POST with status='BANANA' should return 400",
+        actualBehavior = "Returns 200 and persists status 'BANANA'"
+    )
+    @Test(groups = "bug")
     public void placeOrder_withInvalidStatusEnum_returns400() {
         Order orderWithInvalidStatus = new OrderBuilder()
                 .withId(5011).withPetId(1).withQuantity(1).withStatus("BANANA").build();
@@ -166,7 +179,13 @@ public class PlaceOrderTest {
     }
 
     // BUG-06
-    @Test
+    @Bug(
+        id = "BUG-06",
+        description = "Empty request body accepted and assigned garbage id",
+        expectedBehavior = "POST with empty body should return 400",
+        actualBehavior = "Returns 200 with near-Long.MAX_VALUE random id"
+    )
+    @Test(groups = "bug")
     public void placeOrder_withEmptyBody_returns400() {
         Order emptyOrder = new OrderBuilder().build();
         api.placeOrder(emptyOrder)
@@ -176,7 +195,13 @@ public class PlaceOrderTest {
     }
 
     // BUG-07
-    @Test
+    @Bug(
+        id = "BUG-07",
+        description = "Non-positive id silently replaced with random huge id",
+        expectedBehavior = "POST with id=0 should return 400 or preserve id=0",
+        actualBehavior = "Returns 200 with random ~19-digit id, silently discarding client-supplied id"
+    )
+    @Test(groups = "bug")
     public void placeOrder_withZeroId_honorsIdOrRejects() {
         Order orderWithZeroId = new OrderBuilder()
                 .withId(0).withPetId(1).withQuantity(1).withStatus("placed").build();
@@ -187,7 +212,13 @@ public class PlaceOrderTest {
     }
 
     // BUG-08
-    @Test
+    @Bug(
+        id = "BUG-08",
+        description = "Negative quantity accepted and persisted",
+        expectedBehavior = "POST with quantity=-5 should return 400",
+        actualBehavior = "Returns 200 and stores quantity -5"
+    )
+    @Test(groups = "bug")
     public void placeOrder_withNegativeQuantity_returns400() {
         Order orderWithNegativeQuantity = new OrderBuilder()
                 .withId(5012).withPetId(1).withQuantity(-5).withStatus("placed").build();
@@ -198,7 +229,13 @@ public class PlaceOrderTest {
     }
 
     // BUG-09
-    @Test
+    @Bug(
+        id = "BUG-09",
+        description = "Unknown fields silently accepted without documented lenient behavior",
+        expectedBehavior = "POST with unknown fields should return 400 or behavior should be documented",
+        actualBehavior = "Returns 200, no schema validation"
+    )
+    @Test(groups = "bug")
     public void placeOrder_withUnknownFields_returns400() {
         api.placeOrder("{\"id\":5013,\"petId\":1,\"quantity\":1,\"status\":\"placed\",\"hacker\":\"<script>alert(1)</script>\"}")
                 .then()

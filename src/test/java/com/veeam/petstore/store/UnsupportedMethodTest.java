@@ -1,5 +1,6 @@
 package com.veeam.petstore.store;
 
+import com.veeam.petstore.annotations.Bug;
 import com.veeam.petstore.api.StoreApi;
 import com.veeam.petstore.config.EnvConfig;
 import org.testng.annotations.BeforeClass;
@@ -33,7 +34,13 @@ public class UnsupportedMethodTest {
     }
 
     // BUG-12
-    @Test
+    @Bug(
+        id = "BUG-12",
+        description = "405 response body missing message field",
+        expectedBehavior = "405 response should include a message field like other error responses",
+        actualBehavior = "Returns {code:405, type:'unknown'} with no message field"
+    )
+    @Test(groups = "bug")
     public void unsupportedMethod_405Response_includesMessageField() {
         api.sendRequest("PUT", "/store/order")
                 .then()

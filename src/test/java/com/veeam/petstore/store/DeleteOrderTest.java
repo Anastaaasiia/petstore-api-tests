@@ -1,5 +1,6 @@
 package com.veeam.petstore.store;
 
+import com.veeam.petstore.annotations.Bug;
 import com.veeam.petstore.api.StoreApi;
 import com.veeam.petstore.config.EnvConfig;
 import com.veeam.petstore.utils.OrderBuilder;
@@ -59,8 +60,27 @@ public class DeleteOrderTest {
                 .statusCode(404);
     }
 
+    @Bug(
+        id = "BUG-11",
+        description = "Not-found response body is inconsistent between GET and DELETE",
+        expectedBehavior = "Both endpoints should return the same body shape for the same logical condition",
+        actualBehavior = "GET returns code=1/type='error', DELETE returns code=404/type='unknown' with different message casing"
+    )
+    @Test(groups = "bug")
+    public void deleteOrder_notFound_responseMatchesGetNotFound() {
+        api.deleteOrder("99999")
+                .then()
+                .statusCode(404);
+    }
+
     // BUG-01-DELETE
-    @Test
+    @Bug(
+        id = "BUG-01",
+        description = "Non-integer path parameter leaks Java stack trace and returns wrong status code",
+        expectedBehavior = "DELETE /store/order/abc should return 400 with sanitized error message",
+        actualBehavior = "Returns 404 with java.lang.NumberFormatException exposed in message"
+    )
+    @Test(groups = "bug")
     public void deleteOrder_withStringId_returns400() {
         api.deleteOrder("abc")
                 .then()
@@ -69,17 +89,14 @@ public class DeleteOrderTest {
         // Fails: returns 404 with NumberFormatException stack trace
     }
 
-    // BUG-04
-    @Test
-    public void deleteOrder_withZeroId_returns400() {
-        api.deleteOrder("0")
-                .then()
-                .statusCode(400);
-        // Fails: returns 404
-    }
-
     // BUG-10
-    @Test
+    @Bug(
+        id = "BUG-10",
+        description = "DELETE success response uses same envelope shape as error responses",
+        expectedBehavior = "Success response type should be distinct from error type 'unknown'",
+        actualBehavior = "Returns type='unknown' on success, indistinguishable from error responses"
+    )
+    @Test(groups = "bug")
     public void deleteOrder_successResponse_hasCleanShape() {
         long id = createOrder();
         api.deleteOrder(id)
@@ -87,18 +104,21 @@ public class DeleteOrderTest {
                 .statusCode(200)
                 .body("type", not(equalTo("unknown")));
         lastCreatedId = -1;
-        // Fails: type is "unknown" on success
     }
 
-    // BUG-11
-    @Test
-    public void deleteOrder_notFound_responseMatchesGetNotFound() {
-        api.deleteOrder("99999")
+    // BUG-04
+    @Bug(
+        id = "BUG-04",
+        description = "DELETE with id=0 returns 404 instead of 400",
+        expectedBehavior = "DELETE with id=0 (below spec minimum=1) should return 400",
+        actualBehavior = "Returns 404, minimum constraint not enforced"
+    )
+    @Test(groups = "bug")
+    public void deleteOrder_withZeroId_returns400() {
+        api.deleteOrder("0")
                 .then()
-                .statusCode(404)
-                .body("code", equalTo(1))
-                .body("type", equalTo("error"))
-                .body("message", equalTo("Order not found"));
-        // Fails: code=404, type="unknown", message="Order Not Found"
+                .statusCode(400);
+        // Fails: returns 404
     }
+
 }

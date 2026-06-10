@@ -1,5 +1,6 @@
 package com.veeam.petstore.store;
 
+import com.veeam.petstore.annotations.Bug;
 import com.veeam.petstore.api.StoreApi;
 import com.veeam.petstore.config.EnvConfig;
 import com.veeam.petstore.dto.Order;
@@ -60,7 +61,13 @@ public class GetOrderTest {
     }
 
     // BUG-01-GET
-    @Test
+    @Bug(
+        id = "BUG-01",
+        description = "Non-integer path parameter leaks Java stack trace and returns wrong status code",
+        expectedBehavior = "GET /store/order/abc should return 400 with sanitized error message",
+        actualBehavior = "Returns 404 with java.lang.NumberFormatException exposed in message"
+    )
+    @Test(groups = "bug")
     public void getOrder_withStringId_returns400() {
         api.getOrder("abc")
                 .then()
@@ -70,7 +77,13 @@ public class GetOrderTest {
     }
 
     // BUG-03a
-    @Test
+    @Bug(
+        id = "BUG-03",
+        description = "Out-of-range orderId returns 404 instead of 400",
+        expectedBehavior = "GET with id=0 (below spec minimum=1) should return 400",
+        actualBehavior = "Returns 404, documented 400 response is unreachable"
+    )
+    @Test(groups = "bug")
     public void getOrder_withIdBelowMin1_returns400() {
         api.getOrder("0")
                 .then()
@@ -79,7 +92,13 @@ public class GetOrderTest {
     }
 
     // BUG-03b
-    @Test
+    @Bug(
+        id = "BUG-03",
+        description = "Negative orderId returns 404 instead of 400",
+        expectedBehavior = "GET with id=-1 should return 400",
+        actualBehavior = "Returns 404, minimum constraint not enforced"
+    )
+    @Test(groups = "bug")
     public void getOrder_withNegativeId_returns400() {
         api.getOrder("-1")
                 .then()

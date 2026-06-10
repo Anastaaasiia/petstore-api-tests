@@ -1,5 +1,6 @@
 package com.veeam.petstore.store;
 
+import com.veeam.petstore.annotations.Bug;
 import com.veeam.petstore.api.StoreApi;
 import com.veeam.petstore.config.EnvConfig;
 import org.testng.annotations.BeforeClass;
@@ -7,7 +8,7 @@ import org.testng.annotations.Test;
 
 import static org.hamcrest.Matchers.*;
 
-public class InventoryTest {
+public class GetInventoryTest {
 
     private StoreApi api;
 
@@ -27,7 +28,13 @@ public class InventoryTest {
     }
 
     // BUG-13
-    @Test
+    @Bug(
+        id = "BUG-13",
+        description = "Inventory map contains arbitrary non-status keys",
+        expectedBehavior = "GET /store/inventory returns only valid status keys: available, pending, sold",
+        actualBehavior = "Returns arbitrary keys like 'totvs', 'Goobie woobie', Cyrillic keys, script-like junk"
+    )
+    @Test(groups = "bug")
     public void getInventory_shouldReturnOnlyValidStatusKeys() {
         api.getInventory()
                 .then()
