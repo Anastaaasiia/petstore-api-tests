@@ -3,12 +3,9 @@ package com.veeam.petstore.api;
 import com.veeam.petstore.config.EnvConfig;
 import com.veeam.petstore.dto.Order;
 import io.restassured.builder.RequestSpecBuilder;
-import io.restassured.common.mapper.TypeRef;
 import io.restassured.http.ContentType;
-import io.restassured.response.ValidatableResponse;
+import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
-
-import java.util.Map;
 
 import static io.restassured.RestAssured.given;
 
@@ -25,66 +22,43 @@ public class StoreApi {
                 .build();
     }
 
-    // -- Happy path methods (assert 200, return typed result) --
-
-    public Map<String, Integer> getInventory() {
+    public Response getInventory() {
         return given().spec(requestSpec)
-                .when().get("/store/inventory")
-                .then().statusCode(200)
-                .extract().as(new TypeRef<Map<String, Integer>>() {});
+                .when().get("/store/inventory");
     }
 
-    public Order placeOrder(Order order) {
+    public Response placeOrder(Order order) {
         return given().spec(requestSpec)
                 .body(order)
-                .when().post("/store/order")
-                .then().statusCode(200)
-                .extract().as(Order.class);
+                .when().post("/store/order");
     }
 
-    public Order getOrder(long id) {
+    public Response placeOrder(String rawJsonBody) {
         return given().spec(requestSpec)
-                .when().get("/store/order/" + id)
-                .then().statusCode(200)
-                .extract().as(Order.class);
+                .body(rawJsonBody)
+                .when().post("/store/order");
     }
 
-    public void deleteOrder(long id) {
-        given().spec(requestSpec)
-                .when().delete("/store/order/" + id)
-                .then().statusCode(200);
+    public Response getOrder(long id) {
+        return getOrder(String.valueOf(id));
     }
 
-    // -- Raw methods (no status assertion, used by bug tests) --
-
-    public ValidatableResponse getInventoryRaw() {
+    public Response getOrder(String id) {
         return given().spec(requestSpec)
-                .when().get("/store/inventory")
-                .then();
+                .when().get("/store/order/" + id);
     }
 
-    public ValidatableResponse placeOrderRaw(String jsonBody) {
-        return given().spec(requestSpec)
-                .body(jsonBody)
-                .when().post("/store/order")
-                .then();
+    public Response deleteOrder(long id) {
+        return deleteOrder(String.valueOf(id));
     }
 
-    public ValidatableResponse getOrderRaw(String idAsString) {
+    public Response deleteOrder(String id) {
         return given().spec(requestSpec)
-                .when().get("/store/order/" + idAsString)
-                .then();
+                .when().delete("/store/order/" + id);
     }
 
-    public ValidatableResponse deleteOrderRaw(String idAsString) {
+    public Response sendRequest(String method, String path) {
         return given().spec(requestSpec)
-                .when().delete("/store/order/" + idAsString)
-                .then();
-    }
-
-    public ValidatableResponse sendRequest(String method, String path) {
-        return given().spec(requestSpec)
-                .when().request(method, path)
-                .then();
+                .when().request(method, path);
     }
 }

@@ -3,6 +3,7 @@ package com.veeam.petstore.store;
 import com.veeam.petstore.api.StoreApi;
 import com.veeam.petstore.config.EnvConfig;
 import io.qameta.allure.*;
+import io.restassured.response.Response;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
@@ -26,8 +27,10 @@ public class InventoryTest {
     @Severity(SeverityLevel.CRITICAL)
     @Description("GET /store/inventory returns 200 with a JSON map of status -> quantity")
     public void getInventory_returns200WithStatusMap() {
-        Map<String, Integer> inventory = api.getInventory();
+        Response response = api.getInventory();
+        Map<String, Integer> inventory = response.as(new io.restassured.common.mapper.TypeRef<Map<String, Integer>>() {});
 
+        assertThat(response.statusCode()).isEqualTo(200);
         assertThat(inventory).isNotNull();
         assertThat(inventory).isNotEmpty();
         inventory.values().forEach(qty ->
@@ -40,12 +43,13 @@ public class InventoryTest {
     @Severity(SeverityLevel.NORMAL)
     @Description("GET /store/inventory should return only valid status keys: available, pending, sold")
     public void getInventory_shouldReturnOnlyValidStatusKeys() {
-        Map<String, Integer> inventory = api.getInventory();
+        Response response = api.getInventory();
+        Map<String, Integer> inventory = response.as(new io.restassured.common.mapper.TypeRef<Map<String, Integer>>() {});
 
+        assertThat(response.statusCode()).isEqualTo(200);
         assertThat(inventory.keySet())
             .as("Inventory map should only contain valid status keys: available, pending, sold")
             .containsOnly("available", "pending", "sold");
-        // Fails: response contains keys like "totvs", "string", "sold " (trailing space),
-        // "Goobie woobie", Cyrillic keys, script-like junk — shared sandbox pollution + no key validation
+        // Fails: shared sandbox contains arbitrary keys like "totvs", "Goobie woobie", Cyrillic, etc.
     }
 }
