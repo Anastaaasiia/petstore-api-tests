@@ -1,13 +1,8 @@
 package com.veeam.petstore.store;
 
 import com.veeam.petstore.annotations.Bug;
-import com.veeam.petstore.api.StoreApi;
-import com.veeam.petstore.config.EnvConfig;
-import com.veeam.petstore.dto.Order;
 import com.veeam.petstore.utils.OrderBuilder;
-import io.restassured.response.Response;
 import org.testng.annotations.AfterMethod;
-import org.testng.annotations.BeforeClass;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
@@ -15,15 +10,9 @@ import java.util.concurrent.ThreadLocalRandom;
 
 import static org.hamcrest.Matchers.*;
 
-public class GetOrderTest {
+public class GetOrderTest extends BaseTest {
 
-    private StoreApi api;
     private long createdId;
-
-    @BeforeClass(alwaysRun = true)
-    public void setUpClass() {
-        api = new StoreApi(EnvConfig.getInstance());
-    }
 
     @BeforeMethod(alwaysRun = true)
     public void createOrder() {

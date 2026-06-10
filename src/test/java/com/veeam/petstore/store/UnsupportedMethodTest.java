@@ -1,21 +1,11 @@
 package com.veeam.petstore.store;
 
 import com.veeam.petstore.annotations.Bug;
-import com.veeam.petstore.api.StoreApi;
-import com.veeam.petstore.config.EnvConfig;
-import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
 import static org.hamcrest.Matchers.*;
 
-public class UnsupportedMethodTest {
-
-    private StoreApi api;
-
-    @BeforeClass(alwaysRun = true)
-    public void setUp() {
-        api = new StoreApi(EnvConfig.getInstance());
-    }
+public class UnsupportedMethodTest extends BaseTest {
 
     // HP-09
     @Test

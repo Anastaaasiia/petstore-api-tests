@@ -1,24 +1,14 @@
 package com.veeam.petstore.store;
 
 import com.veeam.petstore.annotations.Bug;
-import com.veeam.petstore.api.StoreApi;
 import com.veeam.petstore.config.EnvConfig;
 import com.veeam.petstore.dto.Order;
 import com.veeam.petstore.utils.OrderBuilder;
-import io.restassured.response.Response;
-import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
 import static org.hamcrest.Matchers.*;
 
-public class PlaceOrderTest {
-
-    private StoreApi api;
-
-    @BeforeClass(alwaysRun = true)
-    public void setUp() {
-        api = new StoreApi(EnvConfig.getInstance());
-    }
+public class PlaceOrderTest extends BaseTest {
 
     // HP-02
     @Test
@@ -191,7 +181,7 @@ public class PlaceOrderTest {
         api.placeOrder(emptyOrder)
                 .then()
                 .statusCode(400);
-        // Fails: returns 200 with near-Long.MAX_VALUE random id
+        // Fails: returns 200 with near-Long.MAX_VALUE random jiraLink
     }
 
     // BUG-07
@@ -208,7 +198,7 @@ public class PlaceOrderTest {
         api.placeOrder(orderWithZeroId)
                 .then()
                 .statusCode(400);
-        // Fails: returns 200 with random ~19-digit id
+        // Fails: returns 200 with random ~19-digit jiraLink
     }
 
     // BUG-08

@@ -1,26 +1,17 @@
 package com.veeam.petstore.store;
 
 import com.veeam.petstore.annotations.Bug;
-import com.veeam.petstore.api.StoreApi;
-import com.veeam.petstore.config.EnvConfig;
 import com.veeam.petstore.utils.OrderBuilder;
 import org.testng.annotations.AfterMethod;
-import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
 import java.util.concurrent.ThreadLocalRandom;
 
 import static org.hamcrest.Matchers.*;
 
-public class DeleteOrderTest {
+public class DeleteOrderTest extends BaseTest {
 
-    private StoreApi api;
     private long lastCreatedId = -1;
-
-    @BeforeClass(alwaysRun = true)
-    public void setUp() {
-        api = new StoreApi(EnvConfig.getInstance());
-    }
 
     @AfterMethod(alwaysRun = true)
     public void cleanUp() {

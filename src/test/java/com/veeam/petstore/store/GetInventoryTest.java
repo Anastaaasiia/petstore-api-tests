@@ -1,23 +1,13 @@
 package com.veeam.petstore.store;
 
 import com.veeam.petstore.annotations.Bug;
-import com.veeam.petstore.api.StoreApi;
-import com.veeam.petstore.config.EnvConfig;
-import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
 import static org.hamcrest.Matchers.*;
 
-public class GetInventoryTest {
+public class GetInventoryTest extends BaseTest {
 
-    private StoreApi api;
 
-    @BeforeClass(alwaysRun = true)
-    public void setUp() {
-        api = new StoreApi(EnvConfig.getInstance());
-    }
-
-    // HP-01
     @Test
     public void getInventory_returns200WithStatusMap() {
         api.getInventory()
@@ -27,7 +17,6 @@ public class GetInventoryTest {
                 .body("size()", greaterThan(0));
     }
 
-    // BUG-13
     @Bug(
         id = "BUG-13",
         description = "Inventory map contains arbitrary non-status keys",
