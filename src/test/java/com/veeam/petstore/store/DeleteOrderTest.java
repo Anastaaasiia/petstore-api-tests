@@ -26,7 +26,7 @@ public class DeleteOrderTest {
     @AfterMethod
     public void cleanUp() {
         if (lastCreatedId > 0) {
-            try { api.deleteOrder(lastCreatedId); } catch (Exception ignored) {}
+            try { api.deleteOrderRaw(String.valueOf(lastCreatedId)); } catch (Throwable ignored) {}
             lastCreatedId = -1;
         }
     }
