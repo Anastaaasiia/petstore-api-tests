@@ -39,15 +39,16 @@ public class PlaceOrderTest {
                 .withComplete(true)
                 .build();
 
-        Order response = api.placeOrder(request);
-
-        assertThat(response.getId()).isEqualTo(5001);
-        assertThat(response.getPetId()).isEqualTo(1);
-        assertThat(response.getQuantity()).isEqualTo(2);
-        assertThat(response.getStatus()).isEqualTo("placed");
-        assertThat(response.isComplete()).isTrue();
-
-        api.deleteOrder(5001);
+        try {
+            Order response = api.placeOrder(request);
+            assertThat(response.getId()).isEqualTo(5001);
+            assertThat(response.getPetId()).isEqualTo(1);
+            assertThat(response.getQuantity()).isEqualTo(2);
+            assertThat(response.getStatus()).isEqualTo("placed");
+            assertThat(response.isComplete()).isTrue();
+        } finally {
+            try { api.deleteOrder(5001); } catch (Exception ignored) {}
+        }
     }
 
     @Test
@@ -61,47 +62,53 @@ public class PlaceOrderTest {
                 .withStatus("placed")
                 .build();
 
-        Order response = api.placeOrder(request);
-        assertThat(response.getId()).isEqualTo(5002);
+        try {
+            Order response = api.placeOrder(request);
+            assertThat(response.getId()).isEqualTo(5002);
 
-        Order fetched = api.getOrder(5002);
-        assertThat(fetched.getId()).isEqualTo(5002);
-
-        api.deleteOrder(5002);
+            Order fetched = api.getOrder(5002);
+            assertThat(fetched.getId()).isEqualTo(5002);
+        } finally {
+            try { api.deleteOrder(5002); } catch (Exception ignored) {}
+        }
     }
 
     @Test
     @Story("HP-07: POST same id twice upserts to latest values")
     @Severity(SeverityLevel.NORMAL)
     public void placeOrder_sameIdTwice_upsertToLatestValues() {
-        api.placeOrder(new OrderBuilder().withId(5003).withPetId(111).withQuantity(1).withStatus("placed").build());
-        api.placeOrder(new OrderBuilder().withId(5003).withPetId(222).withQuantity(9).withStatus("delivered").build());
+        try {
+            api.placeOrder(new OrderBuilder().withId(5003).withPetId(111).withQuantity(1).withStatus("placed").build());
+            api.placeOrder(new OrderBuilder().withId(5003).withPetId(222).withQuantity(9).withStatus("delivered").build());
 
-        Order fetched = api.getOrder(5003);
-        assertThat(fetched.getPetId()).isEqualTo(222);
-        assertThat(fetched.getQuantity()).isEqualTo(9);
-        assertThat(fetched.getStatus()).isEqualTo("delivered");
-
-        api.deleteOrder(5003);
+            Order fetched = api.getOrder(5003);
+            assertThat(fetched.getPetId()).isEqualTo(222);
+            assertThat(fetched.getQuantity()).isEqualTo(9);
+            assertThat(fetched.getStatus()).isEqualTo("delivered");
+        } finally {
+            try { api.deleteOrder(5003); } catch (Exception ignored) {}
+        }
     }
 
     @Test
     @Story("HP-08: XML response via Accept header")
     @Severity(SeverityLevel.MINOR)
     public void placeOrder_withXmlAcceptHeader_returns200Xml() {
-        given().spec(new RequestSpecBuilder()
-                    .setBaseUri(EnvConfig.getInstance().getBaseUrl())
-                    .addHeader("api_key", EnvConfig.getInstance().getApiKey())
-                    .setContentType(ContentType.JSON)
-                    .addHeader("Accept", "application/xml")
-                    .build())
-                .body("{\"id\":5004,\"petId\":1,\"quantity\":1,\"status\":\"placed\",\"complete\":false}")
-                .when().post("/store/order")
-                .then()
-                .statusCode(200)
-                .contentType("application/xml");
-
-        api.deleteOrder(5004);
+        try {
+            given().spec(new RequestSpecBuilder()
+                        .setBaseUri(EnvConfig.getInstance().getBaseUrl())
+                        .addHeader("api_key", EnvConfig.getInstance().getApiKey())
+                        .setContentType(ContentType.JSON)
+                        .addHeader("Accept", "application/xml")
+                        .build())
+                    .body("{\"id\":5004,\"petId\":1,\"quantity\":1,\"status\":\"placed\",\"complete\":false}")
+                    .when().post("/store/order")
+                    .then()
+                    .statusCode(200)
+                    .contentType("application/xml");
+        } finally {
+            try { api.deleteOrder(5004); } catch (Exception ignored) {}
+        }
     }
 
     @Test
@@ -113,30 +120,38 @@ public class PlaceOrderTest {
                 .withPetId(1)
                 .build();
 
-        Order response = api.placeOrder(request);
-        assertThat(response.getId()).isEqualTo(5005);
-
-        api.deleteOrder(5005);
+        try {
+            Order response = api.placeOrder(request);
+            assertThat(response.getId()).isEqualTo(5005);
+        } finally {
+            try { api.deleteOrder(5005); } catch (Exception ignored) {}
+        }
     }
 
     @Test
-    @Story("HP-11: POST with status approved")
+    @Story("HP-11a: POST with status approved")
     @Severity(SeverityLevel.NORMAL)
     public void placeOrder_withApprovedStatus_returns200() {
-        Order request = new OrderBuilder().withId(5006).withPetId(1).withStatus("approved").build();
-        Order response = api.placeOrder(request);
-        assertThat(response.getStatus()).isEqualTo("approved");
-        api.deleteOrder(5006);
+        try {
+            Order request = new OrderBuilder().withId(5006).withPetId(1).withStatus("approved").build();
+            Order response = api.placeOrder(request);
+            assertThat(response.getStatus()).isEqualTo("approved");
+        } finally {
+            try { api.deleteOrder(5006); } catch (Exception ignored) {}
+        }
     }
 
     @Test
-    @Story("HP-11: POST with status delivered")
+    @Story("HP-11b: POST with status delivered")
     @Severity(SeverityLevel.NORMAL)
     public void placeOrder_withDeliveredStatus_returns200() {
-        Order request = new OrderBuilder().withId(5007).withPetId(1).withStatus("delivered").build();
-        Order response = api.placeOrder(request);
-        assertThat(response.getStatus()).isEqualTo("delivered");
-        api.deleteOrder(5007);
+        try {
+            Order request = new OrderBuilder().withId(5007).withPetId(1).withStatus("delivered").build();
+            Order response = api.placeOrder(request);
+            assertThat(response.getStatus()).isEqualTo("delivered");
+        } finally {
+            try { api.deleteOrder(5007); } catch (Exception ignored) {}
+        }
     }
 
     // ── Bug tests ─────────────────────────────────────────────────────────────

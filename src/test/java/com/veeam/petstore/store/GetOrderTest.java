@@ -10,6 +10,8 @@ import org.testng.annotations.BeforeClass;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
+import java.util.concurrent.ThreadLocalRandom;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Epic("Store API")
@@ -26,8 +28,9 @@ public class GetOrderTest {
 
     @BeforeMethod
     public void createOrder() {
+        long id = ThreadLocalRandom.current().nextLong(1_000_000L, 9_000_000L);
         createdOrder = api.placeOrder(
-            new OrderBuilder().withId(6001).withPetId(1).withQuantity(2).withStatus("placed").build()
+            new OrderBuilder().withId(id).withPetId(1).withQuantity(2).withStatus("placed").build()
         );
     }
 
@@ -51,18 +54,20 @@ public class GetOrderTest {
     }
 
     @Test
-    @Story("HP-12: Get order with id > max=10 (constraint not enforced)")
+    @Story("HP-12: Spec max=10 constraint not enforced — id above max returns 200 when order exists")
     @Severity(SeverityLevel.MINOR)
+    @Description("Spec says orderId maximum=10, but id>10 that exists returns 200 — constraint is not enforced. Documented-by-behavior.")
     public void getOrder_withIdAboveMax10_returns200WhenOrderExists() {
-        // Spec says orderId max=10, but id=6001 exists and returns 200 — constraint not enforced
-        Order fetched = api.getOrder(6001);
-        assertThat(fetched.getId()).isEqualTo(6001);
+        // createdOrder.getId() is always > 10 (generated from 1_000_000+)
+        assertThat(createdOrder.getId()).isGreaterThan(10);
+        Order fetched = api.getOrder(createdOrder.getId());
+        assertThat(fetched.getId()).isEqualTo(createdOrder.getId());
     }
 
     // ── Bug tests ─────────────────────────────────────────────────────────────
 
     @Test
-    @Story("BUG-01: String id returns 404 with Java stack trace instead of 400")
+    @Story("BUG-01-GET: String id on GET returns 404 with stack trace instead of 400")
     @Severity(SeverityLevel.CRITICAL)
     public void getOrder_withStringId_returns400() {
         api.getOrderRaw("abc")
@@ -72,17 +77,16 @@ public class GetOrderTest {
     }
 
     @Test
-    @Story("BUG-03: Out-of-range orderId returns 404 instead of 400")
+    @Story("BUG-03a: orderId=0 returns 404 instead of 400")
     @Severity(SeverityLevel.NORMAL)
     public void getOrder_withIdBelowMin1_returns400() {
         api.getOrderRaw("0")
                 .statusCode(400);
-        // Fails: returns 404. Spec documents minimum=1, maximum=10 -> 400 response.
-        // The 400 path is unreachable -- constraint not enforced at all.
+        // Fails: returns 404. Spec documents minimum=1 → 400 response. Constraint not enforced.
     }
 
     @Test
-    @Story("BUG-03: Negative orderId returns 404 instead of 400")
+    @Story("BUG-03b: Negative orderId returns 404 instead of 400")
     @Severity(SeverityLevel.NORMAL)
     public void getOrder_withNegativeId_returns400() {
         api.getOrderRaw("-1")
