@@ -37,6 +37,13 @@ public class OrderBuilder {
     }
 
     public Order build() {
-        return order;
+        return new Order(
+            order.getId(),
+            order.getPetId(),
+            order.getQuantity(),
+            order.getShipDate(),
+            order.getStatus(),
+            order.isComplete()
+        );
     }
 }

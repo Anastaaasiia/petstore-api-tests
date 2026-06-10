@@ -3,6 +3,7 @@ package com.veeam.petstore.api;
 import com.veeam.petstore.config.EnvConfig;
 import com.veeam.petstore.dto.Order;
 import io.restassured.builder.RequestSpecBuilder;
+import io.restassured.common.mapper.TypeRef;
 import io.restassured.http.ContentType;
 import io.restassured.response.ValidatableResponse;
 import io.restassured.specification.RequestSpecification;
@@ -30,7 +31,7 @@ public class StoreApi {
         return given().spec(requestSpec)
                 .when().get("/store/inventory")
                 .then().statusCode(200)
-                .extract().as(Map.class);
+                .extract().as(new TypeRef<Map<String, Integer>>() {});
     }
 
     public Order placeOrder(Order order) {
