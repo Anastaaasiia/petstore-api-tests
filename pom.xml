@@ -72,6 +72,18 @@
 
     <build>
         <plugins>
+            <!-- Exclude broken IntelliJ template file from compilation -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+                <configuration>
+                    <excludes>
+                        <exclude>org/example/Main.java</exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
+
             <!-- Maven Surefire — runs TestNG + attaches Allure listener -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
