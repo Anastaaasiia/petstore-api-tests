@@ -2,15 +2,11 @@ package com.veeam.petstore.store;
 
 import com.veeam.petstore.api.StoreApi;
 import com.veeam.petstore.config.EnvConfig;
-import io.qameta.allure.*;
-import io.restassured.response.Response;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.*;
 
-@Epic("Store API")
-@Feature("Unsupported Methods")
 public class UnsupportedMethodTest {
 
     private StoreApi api;
@@ -20,32 +16,29 @@ public class UnsupportedMethodTest {
         api = new StoreApi(EnvConfig.getInstance());
     }
 
+    // HP-09
     @Test
-    @Story("HP-09: PUT /store/order returns 405")
-    @Severity(SeverityLevel.NORMAL)
     public void putStoreOrder_returns405() {
-        Response response = api.sendRequest("PUT", "/store/order");
-        assertThat(response.statusCode()).isEqualTo(405);
+        api.sendRequest("PUT", "/store/order")
+                .then()
+                .statusCode(405);
     }
 
+    // HP-09
     @Test
-    @Story("HP-09: POST /store/inventory returns 405")
-    @Severity(SeverityLevel.NORMAL)
     public void postStoreInventory_returns405() {
-        Response response = api.sendRequest("POST", "/store/inventory");
-        assertThat(response.statusCode()).isEqualTo(405);
+        api.sendRequest("POST", "/store/inventory")
+                .then()
+                .statusCode(405);
     }
 
+    // BUG-12
     @Test
-    @Story("BUG-12: 405 response missing message field")
-    @Severity(SeverityLevel.MINOR)
     public void unsupportedMethod_405Response_includesMessageField() {
-        Response response = api.sendRequest("PUT", "/store/order");
-
-        assertThat(response.statusCode()).isEqualTo(405);
-        assertThat(response.jsonPath().getString("message"))
-                .as("405 response should include a message field — actual body: %s", response.body().asString())
-                .isNotNull();
+        api.sendRequest("PUT", "/store/order")
+                .then()
+                .statusCode(405)
+                .body("message", notNullValue());
         // Fails: {"code":405,"type":"unknown"} — message field absent
     }
 }
