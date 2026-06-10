@@ -17,12 +17,12 @@ public class DeleteOrderTest {
     private StoreApi api;
     private long lastCreatedId = -1;
 
-    @BeforeClass
+    @BeforeClass(alwaysRun = true)
     public void setUp() {
         api = new StoreApi(EnvConfig.getInstance());
     }
 
-    @AfterMethod
+    @AfterMethod(alwaysRun = true)
     public void cleanUp() {
         if (lastCreatedId > 0) {
             try { api.deleteOrder(lastCreatedId); } catch (Throwable ignored) {}

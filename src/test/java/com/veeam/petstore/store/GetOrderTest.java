@@ -20,12 +20,12 @@ public class GetOrderTest {
     private StoreApi api;
     private long createdId;
 
-    @BeforeClass
+    @BeforeClass(alwaysRun = true)
     public void setUpClass() {
         api = new StoreApi(EnvConfig.getInstance());
     }
 
-    @BeforeMethod
+    @BeforeMethod(alwaysRun = true)
     public void createOrder() {
         createdId = ThreadLocalRandom.current().nextLong(1_000_000L, 9_000_000L);
         api.placeOrder(
@@ -33,7 +33,7 @@ public class GetOrderTest {
         );
     }
 
-    @AfterMethod
+    @AfterMethod(alwaysRun = true)
     public void deleteOrder() {
         try { api.deleteOrder(createdId); } catch (Throwable ignored) {}
     }

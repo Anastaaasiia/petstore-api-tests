@@ -12,7 +12,7 @@ public class UnsupportedMethodTest {
 
     private StoreApi api;
 
-    @BeforeClass
+    @BeforeClass(alwaysRun = true)
     public void setUp() {
         api = new StoreApi(EnvConfig.getInstance());
     }
