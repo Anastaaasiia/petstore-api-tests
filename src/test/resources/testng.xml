@@ -4,7 +4,7 @@
     <test name="Store Tests">
         <classes>
             <class name="com.veeam.petstore.store.GetInventoryTest"/>
-            <class name="com.veeam.petstore.store.PlaceOrderTest"/>
+            <class name="com.veeam.petstore.store.PostOrderTest"/>
             <class name="com.veeam.petstore.store.GetOrderTest"/>
             <class name="com.veeam.petstore.store.DeleteOrderTest"/>
             <class name="com.veeam.petstore.store.UnsupportedMethodTest"/>

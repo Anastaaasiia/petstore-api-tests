@@ -8,7 +8,7 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.METHOD)
 public @interface Bug {
-    String id();
+    String jiraLink();
     String description();
     String expectedBehavior();
     String actualBehavior();

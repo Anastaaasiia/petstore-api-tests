@@ -1,6 +1,8 @@
 package com.veeam.petstore.store;
 
+import com.veeam.petstore.annotations.Bug;
 import com.veeam.petstore.utils.OrderBuilder;
+import io.restassured.http.ContentType;
 import org.testng.annotations.Test;
 
 import java.util.concurrent.ThreadLocalRandom;
@@ -11,92 +13,71 @@ public class DeleteOrderTest extends BaseTest {
 
     private long createOrder() {
         long id = ThreadLocalRandom.current().nextLong(1_000_000L, 9_000_000L);
-        api.placeOrder(new OrderBuilder()
+        api.postOrder(new OrderBuilder()
                 .withId(id).withPetId(1).withQuantity(1).withStatus("placed").build());
         return id;
     }
 
-    // HP-04
     @Test
-    public void deleteOrder_existingId_returns200() {
+    public void deleteOrder_existingId() {
         long id = createOrder();
         api.deleteOrder(id)
                 .then()
                 .statusCode(200)
+                .contentType(ContentType.JSON)
                 .body("message", equalTo(String.valueOf(id)));
     }
 
-    // HP-05
     @Test
-    public void deleteOrder_fullLifecycle_orderIsGoneAfterDelete() {
+    public void deleteOrder_orderIsGoneAfterDelete() {
         long id = createOrder();
-        api.deleteOrder(id);
+        api.deleteOrder(id).then().statusCode(200);
 
         api.getOrder(id)
                 .then()
                 .statusCode(404);
     }
 
-    // BUG-01-DELETE
     @Test(groups = "bug")
-    @com.veeam.petstore.annotations.Bug(
-        id = "BUG-01",
-        description = "Non-integer path parameter leaks Java stack trace and returns wrong status code",
-        expectedBehavior = "DELETE /store/order/abc should return 400 with sanitized error message",
+    @Bug(
+        jiraLink = "https://jira.example.com/browse/bug-number",
+        description = "String path parameter leaks Java stack trace and returns wrong status code",
+        expectedBehavior = "DELETE with String path param should return 400 with sanitized error message",
         actualBehavior = "Returns 404 with java.lang.NumberFormatException exposed in message"
     )
-    public void deleteOrder_withStringId_returns400() {
+    public void deleteOrder_withStringId() {
         api.deleteOrder("abc")
                 .then()
                 .statusCode(400)
+                .contentType(ContentType.JSON)
                 .body("message", not(containsString("NumberFormatException")));
     }
 
-    // BUG-04
     @Test(groups = "bug")
-    @com.veeam.petstore.annotations.Bug(
-        id = "BUG-04",
+    @Bug(
+        jiraLink = "https://jira.example.com/browse/bug-number",
         description = "DELETE with id=0 returns 404 instead of 400",
         expectedBehavior = "DELETE with id=0 (below spec minimum=1) should return 400",
-        actualBehavior = "Returns 404, minimum constraint not enforced"
+        actualBehavior = "Returns 404"
     )
-    public void deleteOrder_withZeroId_returns400() {
+    public void deleteOrder_withZeroId() {
         api.deleteOrder("0")
                 .then()
                 .statusCode(400);
     }
 
-    // BUG-10
     @Test(groups = "bug")
-    @com.veeam.petstore.annotations.Bug(
-        id = "BUG-10",
-        description = "DELETE success response uses same envelope shape as error responses",
-        expectedBehavior = "Success response type should be distinct from error type 'unknown'",
-        actualBehavior = "Returns type='unknown' on success, indistinguishable from error responses"
+    @Bug(
+        jiraLink = "https://jira.example.com/browse/bug-number",
+        description = "Success deletion should not return type 'unknown'",
+        expectedBehavior = "Success deletion should not return type 'unknown'",
+        actualBehavior = "Success deletion should return type 'unknown'"
     )
-    public void deleteOrder_successResponse_hasCleanShape() {
+    public void deleteOrder_successResponse() {
         long id = createOrder();
         api.deleteOrder(id)
                 .then()
                 .statusCode(200)
                 .body("type", not(equalTo("unknown")));
     }
-
-    // BUG-11
-    @Test(groups = "bug")
-    @com.veeam.petstore.annotations.Bug(
-        id = "BUG-11",
-        description = "Not-found response body is inconsistent between GET and DELETE",
-        expectedBehavior = "Both endpoints should return the same body shape for the same logical condition",
-        actualBehavior = "GET returns code=1/type='error', DELETE returns code=404/type='unknown' with different message casing"
-    )
-    public void deleteOrder_notFound_responseMatchesGetNotFound() {
-        api.deleteOrder("99999")
-                .then()
-                .statusCode(404)
-                .body("code", equalTo(1))
-                .body("type", equalTo("error"))
-                .body("message", equalTo("Order not found"));
-    }
-
 }

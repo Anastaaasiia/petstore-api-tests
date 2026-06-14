@@ -27,13 +27,13 @@ public class StoreApi {
                 .when().get("/store/inventory");
     }
 
-    public Response placeOrder(Order order) {
+    public Response postOrder(Order order) {
         return given().spec(requestSpec)
                 .body(order)
                 .when().post("/store/order");
     }
 
-    public Response placeOrder(String rawJsonBody) {
+    public Response postOrder(String rawJsonBody) {
         return given().spec(requestSpec)
                 .body(rawJsonBody)
                 .when().post("/store/order");

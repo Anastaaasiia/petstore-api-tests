@@ -2,6 +2,7 @@ package com.veeam.petstore.store;
 
 import com.veeam.petstore.annotations.Bug;
 import com.veeam.petstore.utils.OrderBuilder;
+import io.restassured.http.ContentType;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
@@ -17,7 +18,7 @@ public class GetOrderTest extends BaseTest {
     @BeforeMethod(alwaysRun = true)
     public void createOrder() {
         createdId = ThreadLocalRandom.current().nextLong(1_000_000L, 9_000_000L);
-        api.placeOrder(
+        api.postOrder(
             new OrderBuilder().withId(createdId).withPetId(1).withQuantity(2).withStatus("placed").build()
         );
     }
@@ -27,71 +28,66 @@ public class GetOrderTest extends BaseTest {
         try { api.deleteOrder(createdId); } catch (Throwable ignored) {}
     }
 
-    // HP-03
     @Test
-    public void getOrder_existingId_returns200WithFullBody() {
+    public void getOrder_existingId() {
         api.getOrder(createdId)
                 .then()
                 .statusCode(200)
+                .contentType(ContentType.JSON)
                 .body("id", equalTo((int) createdId))
                 .body("petId", equalTo(1))
                 .body("quantity", equalTo(2))
                 .body("status", equalTo("placed"));
     }
 
-    // HP-12
     @Test
-    public void getOrder_withIdAboveMax10_returns200WhenOrderExists() {
-        // createdId is always > 10 (generated from 1_000_000+) — spec max=10 constraint not enforced
+    public void getOrder_withIdAboveMax10() {
         api.getOrder(createdId)
                 .then()
                 .statusCode(200)
                 .body("id", equalTo((int) createdId));
     }
 
-    // BUG-01-GET
     @Bug(
-        id = "BUG-01",
+        jiraLink = "https://jira.example.com/browse/bug-number",
         description = "Non-integer path parameter leaks Java stack trace and returns wrong status code",
         expectedBehavior = "GET /store/order/abc should return 400 with sanitized error message",
         actualBehavior = "Returns 404 with java.lang.NumberFormatException exposed in message"
     )
     @Test(groups = "bug")
-    public void getOrder_withStringId_returns400() {
+    public void getOrder_withStringId() {
         api.getOrder("abc")
                 .then()
                 .statusCode(400)
+                .contentType(ContentType.JSON)
                 .body("message", not(containsString("NumberFormatException")));
-        // Fails: returns 404 with java.lang.NumberFormatException in message
     }
 
-    // BUG-03a
     @Bug(
-        id = "BUG-03",
+        jiraLink = "https://jira.example.com/browse/bug-number",
         description = "Out-of-range orderId returns 404 instead of 400",
         expectedBehavior = "GET with id=0 (below spec minimum=1) should return 400",
-        actualBehavior = "Returns 404, documented 400 response is unreachable"
+        actualBehavior = "Returns 404, body.code=1 instead of 400"
     )
     @Test(groups = "bug")
-    public void getOrder_withIdBelowMin1_returns400() {
+    public void getOrder_withIdBelowMin1() {
         api.getOrder("0")
                 .then()
-                .statusCode(400);
-        // Fails: returns 404
+                .statusCode(400)
+                .body("code", equalTo(400));
     }
 
-    // BUG-03b
     @Bug(
-        id = "BUG-03",
+        jiraLink = "https://jira.example.com/browse/bug-number",
         description = "Negative orderId returns 404 instead of 400",
         expectedBehavior = "GET with id=-1 should return 400",
-        actualBehavior = "Returns 404, minimum constraint not enforced"
+        actualBehavior = "Returns 404, body.code=1 instead of 400"
     )
     @Test(groups = "bug")
-    public void getOrder_withNegativeId_returns400() {
+    public void getOrder_withNegativeId() {
         api.getOrder("-1")
                 .then()
-                .statusCode(400);
-        // Fails: returns 404
+                .statusCode(400)
+                .body("code", equalTo(400));
     }
 }
