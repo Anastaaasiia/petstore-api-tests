@@ -10,7 +10,7 @@ public class GetInventoryTest extends BaseTest {
 
 
     @Test
-    public void getInventory_returns200WithStatusMap() {
+    public void getInventory() {
         api.getInventory()
                 .then()
                 .statusCode(200)

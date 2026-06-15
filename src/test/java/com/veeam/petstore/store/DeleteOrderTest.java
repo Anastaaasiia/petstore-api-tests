@@ -1,7 +1,7 @@
 package com.veeam.petstore.store;
 
 import com.veeam.petstore.annotations.Bug;
-import com.veeam.petstore.utils.OrderBuilder;
+import com.veeam.petstore.dto.Order;
 import io.restassured.http.ContentType;
 import org.testng.annotations.Test;
 
@@ -13,7 +13,7 @@ public class DeleteOrderTest extends BaseTest {
 
     private long createOrder() {
         long id = ThreadLocalRandom.current().nextLong(1_000_000L, 9_000_000L);
-        api.postOrder(new OrderBuilder()
+        api.postOrder(Order.builder()
                 .withId(id).withPetId(1).withQuantity(1).withStatus("placed").build());
         return id;
     }

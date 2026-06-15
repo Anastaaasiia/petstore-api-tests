@@ -3,7 +3,6 @@ package com.veeam.petstore.store;
 import com.veeam.petstore.annotations.Bug;
 import com.veeam.petstore.config.EnvConfig;
 import com.veeam.petstore.dto.Order;
-import com.veeam.petstore.utils.OrderBuilder;
 import io.restassured.http.ContentType;
 import org.testng.annotations.Test;
 
@@ -13,7 +12,7 @@ public class PostOrderTest extends BaseTest {
 
     @Test
     public void postOrder_withAllValidFields() {
-        Order request = new OrderBuilder()
+        Order request = Order.builder()
                 .withId(5001).withPetId(1).withQuantity(2)
                 .withShipDate("2026-06-10T10:00:00.000Z")
                 .withStatus("placed").withComplete(true)
@@ -35,7 +34,7 @@ public class PostOrderTest extends BaseTest {
 
     @Test
     public void postOrder_persistsExactId() {
-        Order request = new OrderBuilder()
+        Order request = Order.builder()
                 .withId(5002).withPetId(1).withQuantity(1).withStatus("placed")
                 .build();
         try {
@@ -56,7 +55,7 @@ public class PostOrderTest extends BaseTest {
     @Test
     public void postOrder_sameIdTwice_rewriteValues() {
         try {
-            api.postOrder(new OrderBuilder()
+            api.postOrder(Order.builder()
                     .withId(5003)
                     .withPetId(111)
                     .withQuantity(1)
@@ -65,7 +64,7 @@ public class PostOrderTest extends BaseTest {
                     .then()
                     .statusCode(200);
 
-            api.postOrder(new OrderBuilder()
+            api.postOrder(Order.builder()
                     .withId(5003)
                     .withPetId(222)
                     .withQuantity(9)
@@ -94,7 +93,7 @@ public class PostOrderTest extends BaseTest {
                     .setContentType(io.restassured.http.ContentType.JSON)
                     .addHeader("Accept", "application/xml");
 
-            Order request = new OrderBuilder()
+            Order request = Order.builder()
                     .withId(5004).withPetId(1).withQuantity(1)
                     .withStatus("placed").withComplete(false)
                     .build();
@@ -113,7 +112,7 @@ public class PostOrderTest extends BaseTest {
 
     @Test
     public void postOrder_withOnlyRequiredFields() {
-        Order request = new OrderBuilder().withId(5005).withPetId(1).build();
+        Order request = Order.builder().withId(5005).withPetId(1).build();
         try {
             api.postOrder(request)
                     .then()
@@ -126,7 +125,7 @@ public class PostOrderTest extends BaseTest {
 
     @Test
     public void postOrder_withApprovedStatus() {
-        Order request = new OrderBuilder().withId(5006).withPetId(1).withStatus("approved").build();
+        Order request = Order.builder().withId(5006).withPetId(1).withStatus("approved").build();
         try {
             api.postOrder(request)
                     .then()
@@ -139,7 +138,7 @@ public class PostOrderTest extends BaseTest {
 
     @Test
     public void postOrder_withDeliveredStatus() {
-        Order request = new OrderBuilder().withId(5007).withPetId(1).withStatus("delivered").build();
+        Order request = Order.builder().withId(5007).withPetId(1).withStatus("delivered").build();
         try {
             api.postOrder(request)
                     .then()
@@ -173,7 +172,7 @@ public class PostOrderTest extends BaseTest {
     )
     @Test(groups = "bug")
     public void postOrder_withInvalidStatus() {
-        Order orderWithInvalidStatus = new OrderBuilder()
+        Order orderWithInvalidStatus = Order.builder()
                 .withId(5011).withPetId(1).withQuantity(1).withStatus("BANANA").build();
         api.postOrder(orderWithInvalidStatus)
                 .then()
@@ -188,7 +187,7 @@ public class PostOrderTest extends BaseTest {
     )
     @Test(groups = "bug")
     public void postOrder_withEmptyBody() {
-        Order emptyOrder = new OrderBuilder().build();
+        Order emptyOrder = Order.builder().build();
         api.postOrder(emptyOrder)
                 .then()
                 .statusCode(400);
@@ -202,7 +201,7 @@ public class PostOrderTest extends BaseTest {
     )
     @Test(groups = "bug")
     public void postOrder_withZeroId() {
-        Order orderWithZeroId = new OrderBuilder()
+        Order orderWithZeroId = Order.builder()
                 .withId(0).withPetId(1).withQuantity(1).withStatus("placed").build();
         api.postOrder(orderWithZeroId)
                 .then()
@@ -217,7 +216,7 @@ public class PostOrderTest extends BaseTest {
     )
     @Test(groups = "bug")
     public void postOrder_withNegativeQuantity() {
-        Order orderWithNegativeQuantity = new OrderBuilder()
+        Order orderWithNegativeQuantity = Order.builder()
                 .withId(5012).withPetId(1).withQuantity(-5).withStatus("placed").build();
         api.postOrder(orderWithNegativeQuantity)
                 .then()
